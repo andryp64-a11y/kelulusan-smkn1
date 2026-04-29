@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Kelulusan | SMKN 1 Mananggu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;800;900&family=Playfair+Display:ital,wght@1,900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            background: #000; color: white;
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+        .bg-video {
+            position: absolute; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #1e3a8a 0%, #000 80%);
+            z-index: -1;
+        }
+        .container { 
+            text-align: center; 
+            width: 100%; 
+            max-width: 900px; 
+            padding: 20px; 
+            position: relative; 
+            min-height: 85vh; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+        }
+        
+        .logo { width: 120px; margin-bottom: 20px; filter: drop-shadow(0 0 20px rgba(243, 156, 18, 0.4)); }
+        
+        h1 { font-size: 60px; font-weight: 900; margin: 0; letter-spacing: -2px; text-transform: uppercase; }
+        .gold-text { color: #f39c12; font-family: 'Playfair Display', serif; font-style: italic; font-size: 30px; margin-bottom: 40px; line-height: 1.2; }
+
+        /* Style Pesan Penolakan (Flash Message) */
+        .alert-error {
+            background: rgba(231, 76, 60, 0.15);
+            color: #ff4d4d;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #e74c3c;
+            font-size: 14px;
+            font-weight: 800;
+            margin: 0 auto 30px;
+            max-width: 450px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        /* Style Jam Hitung Mundur */
+        #countdown-wrapper { margin-bottom: 50px; }
+        .timer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; max-width: 600px; margin: 0 auto; }
+        .timer-box { background: rgba(255,255,255,0.05); padding: 30px 10px; border: 1px solid #222; border-radius: 15px; }
+        .time-val { font-size: 64px; font-weight: 900; display: block; color: #f39c12; line-height: 1; }
+        .time-label { font-size: 12px; text-transform: uppercase; letter-spacing: 3px; color: #888; margin-top: 10px; display: block; }
+
+        /* Form Input */
+        #login-form { display: none; animation: fadeIn 1.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        input[type="text"] {
+            width: 100%; max-width: 400px; background: transparent; border: none;
+            border-bottom: 4px solid #333; padding: 15px; color: white;
+            font-size: 32px; font-weight: 800; text-align: center; transition: 0.5s;
+        }
+        input:focus { outline: none; border-bottom-color: #f39c12; }
+        
+        .btn-unlock {
+            margin-top: 40px; background: #f39c12; color: black; border: none;
+            padding: 25px 60px; font-size: 20px; font-weight: 900;
+            border-radius: 50px; cursor: pointer; transition: 0.4s;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+        .btn-unlock:hover { background: white; transform: scale(1.1); box-shadow: 0 0 40px rgba(255,255,255,0.3); }
+
+        .status-msg { font-size: 18px; color: #f39c12; font-weight: 700; letter-spacing: 2px; margin-bottom: 20px; }
+
+        /* PERBAIKAN FOOTER: Warna diubah dari #333 menjadi #888 agar terlihat */
+        .footer-creator {
+            position: absolute;
+            bottom: 15px;
+            width: 100%;
+            padding: 20px 0;
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: #888; /* Abu-abu terang */
+            text-transform: uppercase;
+        }
+        /* Nama dibuat warna Emas agar menonjol */
+        .footer-creator strong { color: #f39c12; font-weight: 900; }
+    </style>
+</head>
+<body>
+    <div class="bg-video"></div>
+
+    <div class="container">
+        <div>
+            <img src="{{ url_for('static', filename='logo.png') }}" class="logo">
+            <h1>SMKN 1 MANANGGU</h1>
+            <div class="gold-text">Pengumuman Kelulusan
+            <br> Taruna & Taruni 2026</div>
+
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                {% for message in messages %}
+                  <div class="alert-error">
+                    ⚠️ {{ message }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <div id="countdown-wrapper">
+                <div class="status-msg">PORTAL AKAN DIBUKA DALAM:</div>
+                <div class="timer-grid">
+                    <div class="timer-box"><span class="time-val" id="days">00</span><span class="time-label">Hari</span></div>
+                    <div class="timer-box"><span class="time-val" id="hours">00</span><span class="time-label">Jam</span></div>
+                    <div class="timer-box"><span class="time-val" id="minutes">00</span><span class="time-label">Menit</span></div>
+                    <div class="timer-box"><span class="time-val" id="seconds">00</span><span class="time-label">Detik</span></div>
+                </div>
+            </div>
+
+            <div id="login-form">
+                <form action="/cek_lulus" method="POST">
+                    <input type="text" name="nisn" placeholder="MASUKKAN NISN" required autocomplete="off">
+                    <br>
+                    <button type="submit" class="btn-unlock">CEK HASIL</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="footer-creator">
+            Developed by <strong>Andry Ramlan</strong> | SMKN 1 MANANGGU
+        </div>
+    </div>
+
+    <script>
+        const targetDate = new Date("April 29, 2026 14:01:00").getTime();
+
+        const timerInterval = setInterval(function() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerHTML = days < 10 ? "0" + days : days;
+            document.getElementById("hours").innerHTML = hours < 10 ? "0" + hours : hours;
+            document.getElementById("minutes").innerHTML = minutes < 10 ? "0" + minutes : minutes;
+            document.getElementById("seconds").innerHTML = seconds < 10 ? "0" + seconds : seconds;
+
+            const hasFlashMessage = document.querySelector('.alert-error') !== null;
+
+            if (distance < 0 || hasFlashMessage) {
+                clearInterval(timerInterval);
+                document.getElementById("countdown-wrapper").style.display = "none";
+                document.getElementById("login-form").style.display = "block";
+                document.querySelector(".status-msg").innerHTML = "PORTAL TERBUKA";
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

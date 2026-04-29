@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Resmi | SMKN 1 Mananggu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;800;900&family=Playfair+Display:ital,wght@0,900;1,900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #000; color: white; margin: 0; padding: 60px 20px;
+        }
+        .container { max-width: 800px; margin: 0 auto; text-align: center; }
+        
+        h1 { font-size: 50px; font-weight: 900; letter-spacing: -2px; margin-bottom: 50px; text-transform: uppercase; }
+        
+        .card-luxury {
+            background: #111;
+            border: 1px solid #222;
+            padding: 60px 40px;
+            border-radius: 0px; 
+            position: relative;
+        }
+        
+        .card-luxury::before {
+            content: ""; position: absolute; top: 20px; left: 20px; width: 50px; height: 50px;
+            border-top: 4px solid #f39c12; border-left: 4px solid #f39c12;
+        }
+        
+        .name-display {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px; 
+            font-style: italic;
+            color: #f39c12;
+            margin-bottom: 10px;
+        }
+        .major-display { font-size: 20px; letter-spacing: 5px; color: #888; margin-bottom: 60px; }
+
+        .nilai-section {
+            display: grid; grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px; margin-bottom: 60px;
+        }
+        .nilai-box { border: 1px solid #333; padding: 20px; }
+        .nilai-label { font-size: 12px; color: #666; margin-bottom: 10px; text-transform: uppercase; }
+        .nilai-score { font-size: 36px; font-weight: 900; color: white; }
+
+        .status-hero {
+            font-size: 72px; 
+            font-weight: 900;
+            letter-spacing: -3px;
+            margin-bottom: 60px;
+        }
+        .LULUS { color: #27ae60; text-shadow: 0 0 30px rgba(39, 174, 96, 0.5); }
+        .BELUM-LULUS { color: #e74c3c; }
+
+        .btn-pdf {
+            background: white; color: black;
+            padding: 25px 60px; font-size: 18px; font-weight: 900;
+            text-decoration: none; display: inline-block;
+            transition: 0.4s; text-transform: uppercase;
+        }
+        .btn-pdf:hover { background: #f39c12; color: white; transform: scale(1.05); }
+
+        /* PERBAIKAN FOOTER: Warna dibuat cerah agar nampak */
+        .footer-creator {
+            margin-top: 80px;
+            padding-top: 20px;
+            border-top: 1px solid #222;
+            font-size: 12px;
+            letter-spacing: 3px;
+            color: #888; /* Abu-abu terang */
+            text-transform: uppercase;
+        }
+        .footer-creator strong { color: #f39c12; font-weight: 900; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Pernyataan Resmi</h1>
+
+        <div class="card-luxury">
+            <div class="name-display">{{ siswa.nama }}</div>
+            <div class="major-display">{{ siswa.jurusan }}</div>
+
+            <div class="nilai-section">
+                <div class="nilai-box">
+                    <div class="nilai-label">Rata-Rata Raport</div>
+                    <div class="nilai-score">{{ siswa.rata_raport }}</div>
+                </div>
+                <div class="nilai-box">
+                    <div class="nilai-label">Nilai PKL</div>
+                    <div class="nilai-score">{{ siswa.nilai_pkl }}</div>
+                </div>
+                <div class="nilai-box">
+                    <div class="nilai-label">Nilai UKK</div>
+                    <div class="nilai-score">{{ siswa.nilai_ukk }}</div>
+                </div>
+            </div>
+
+            <div id="status-text" class="status-hero {{ 'LULUS' if siswa.status.upper() == 'LULUS' else 'BELUM-LULUS' }}">
+                {{ siswa.status.upper() }}
+            </div>
+
+            <a href="{{ url_for('download_surat', nisn=siswa.nisn) }}" class="btn-pdf">
+                Unduh Surat Keterangan Kelulusan
+            </a>
+            
+            <p style="margin-top: 40px; color: #444; font-size: 12px;">ID: {{ siswa.nisn }} | {{ siswa.ttl }}</p>
+        </div>
+        
+        <div class="footer-creator">
+            Developed by <strong>Andry Ramlan</strong> | SMKN 1 MANANGGU
+        </div>
+        
+        <a href="/" style="color: #666; text-decoration: none; display: block; margin-top: 30px;">← Close Portal</a>
+    </div>
+
+    <script>
+        const status = "{{ siswa.status.upper() }}";
+
+        if (status === "LULUS") {
+            const duration = 5 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 50 * (timeLeft / duration);
+                
+                confetti(Object.assign({}, defaults, { 
+                    particleCount, 
+                    origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } 
+                }));
+                confetti(Object.assign({}, defaults, { 
+                    particleCount, 
+                    origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } 
+                }));
+            }, 250);
+
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#f39c12', '#ffffff', '#27ae60']
+            });
+        }
+    </script>
+</body>
+</html>
